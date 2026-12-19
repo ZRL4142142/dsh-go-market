@@ -56,8 +56,15 @@ export const digest = (value) => createHash('sha256').update(JSON.stringify(valu
 const escapeSeparator = (part) => part.replaceAll('__', '%5F%5F');
 export const filename = (name) => {
   const slash = name.indexOf('/');
-  if (slash < 0) return name + '.json';
-  return escapeSeparator(name.slice(0, slash)) + '__' + escapeSeparator(name.slice(slash + 1)) + '.json';
+  const file = slash < 0
+    ? name + '.json'
+    : escapeSeparator(name.slice(0, slash)) + '__' + escapeSeparator(name.slice(slash + 1)) + '.json';
+  // Escaping can triple the byte length of a scoped name. Keep the repository
+  // filename within the common 255-byte NAME_MAX limit with a stable hash.
+  if (Buffer.byteLength(file) > 255) {
+    return '@sha256-' + createHash('sha256').update(name).digest('hex') + '.json';
+  }
+  return file;
 };
 export function validateEntry(entry) {
   const errors = [];

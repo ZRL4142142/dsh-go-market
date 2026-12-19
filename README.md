@@ -18,6 +18,7 @@
    - 非 scoped 包：`plugins/<包名>.json`（如 `plugins/dsh-context.json`）
    - scoped 包：`plugins/@scope__name.json`（`/` 替换为双下划线 `__`，如 `plugins/@someone__dsh-weather.json`）
    - **仅 scoped 包**：scope 或包名本身含连续两个下划线时，先把该片段里的 `__` 写成 `%5F%5F`，再用 `__` 连接，如 `@foo__bar/baz` → `plugins/@foo%5F%5Fbar__baz.json`；否则不同包会落到同一个文件（非 scoped 包名原样使用，不做转义）
+   - 若转义后的文件名超过 255 字节，改用 `plugins/@sha256-<完整包名的 SHA-256 十六进制>.json`，如 `printf '%s' '@scope/name' | sha256sum`；哈希不匹配会在检查时报 `filename-mismatch`
 3. **本地单文件预检（推荐）**：安装依赖后只检自己修改的那一条，无需全量扫描整个目录：
    ```sh
    npm ci --ignore-scripts

@@ -101,6 +101,13 @@ test('escaped scoped filenames are accepted without ambiguity', async () => {
   f.data.directory.tree[0].path = '@foo%5F%5Fbar__baz.json';
   assert.equal((await submission(f.github, input)).path, escaped);
 });
+test('bounded hashed scoped filenames are accepted by the submission path gate', async () => {
+  const f = fixture();
+  const hashed = 'plugins/@sha256-' + 'a'.repeat(64) + '.json';
+  f.data.comparison.files[0].filename = hashed;
+  f.data.directory.tree[0].path = hashed.slice('plugins/'.length);
+  assert.equal((await submission(f.github, input)).path, hashed);
+});
 
 test('non-regular tree entries are refused even when their blob contains valid JSON', async () => {
   for (const [type, mode] of [['blob', '120000'], ['commit', '160000'], ['tree', '040000']]) {

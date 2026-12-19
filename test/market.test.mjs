@@ -124,6 +124,12 @@ test('scoped filenames escape embedded separators so different packages keep dif
   assert.equal(filename('@foo__bar/baz'), '@foo%5F%5Fbar__baz.json');
   assert.equal(filename('@foo/bar__baz'), '@foo__bar%5F%5Fbaz.json');
   assert.notEqual(filename('@foo__bar/baz'), filename('@foo/bar__baz'));
+  const longName = '@a' + '__'.repeat(50) + '/a';
+  const hashed = filename(longName);
+  assert.equal(hashed, '@sha256-' + createHash('sha256').update(longName).digest('hex') + '.json');
+  assert.ok(Buffer.byteLength(hashed) <= 255);
+  assert.equal(hashed, filename(longName));
+  assert.notEqual(hashed, filename('@b' + '__'.repeat(50) + '/a'));
 });
 test('deny missing versions, oversized package, integrity mismatch, high advisory and unavailable advisory', async () => {
   const { data, bytes } = await fixture('liustack-modsearch'),
