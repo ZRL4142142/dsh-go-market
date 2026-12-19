@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { parseMarketIndex } from '@deepseek-ai/dsh-plugin-market-index';
 import {
   inspect,
@@ -191,7 +192,9 @@ test('all checked-in plugins/*.json satisfy entry schema and filename contract',
   assert(files.length > 0);
   const names = new Set();
   for (const file of files) {
-    const data = JSON.parse(await readFile(new URL(file, pluginsDir), 'utf8'));
+    // Read by filesystem path: a file URL would percent-decode the %5F escape
+    // used in scoped filenames and open a different file.
+    const data = JSON.parse(await readFile(fileURLToPath(pluginsDir) + file, 'utf8'));
     assert.deepEqual(validateEntry(data), [], `${file} failed validation`);
     assert.equal(file, filename(data.name), `${file} filename mismatch`);
     assert(!names.has(data.name), `duplicate ${data.name}`);

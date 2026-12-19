@@ -17,7 +17,7 @@
 2. **新增或修改单个清单文件**：Fork 本仓库，在 `plugins/` 下新增一个 JSON：
    - 非 scoped 包：`plugins/<包名>.json`（如 `plugins/dsh-context.json`）
    - scoped 包：`plugins/@scope__name.json`（`/` 替换为双下划线 `__`，如 `plugins/@someone__dsh-weather.json`）
-   - scope 或包名本身含连续两个下划线时，先把该片段里的 `__` 写成 `%5F%5F`，再用 `__` 连接，如 `@foo__bar/baz` → `plugins/@foo%5F%5Fbar__baz.json`；否则不同包会落到同一个文件
+   - **仅 scoped 包**：scope 或包名本身含连续两个下划线时，先把该片段里的 `__` 写成 `%5F%5F`，再用 `__` 连接，如 `@foo__bar/baz` → `plugins/@foo%5F%5Fbar__baz.json`；否则不同包会落到同一个文件（非 scoped 包名原样使用，不做转义）
 3. **本地单文件预检（推荐）**：安装依赖后只检自己修改的那一条，无需全量扫描整个目录：
    ```sh
    npm ci --ignore-scripts
