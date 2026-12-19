@@ -117,6 +117,13 @@ test('makeIndex orders categories/labels canonically and omits absent optional m
   assert.equal(noTagsIndex.metadata.labels, undefined);
   assert.equal(parseMarketIndex(noTagsIndex, INDEX_URL).plugins.length, 1);
 });
+test('scoped filenames escape embedded separators so different packages keep different files', () => {
+  assert.equal(filename('@scope/plugin'), '@scope__plugin.json');
+  assert.equal(filename('plain__name'), 'plain__name.json');
+  assert.equal(filename('@foo__bar/baz'), '@foo%5F%5Fbar__baz.json');
+  assert.equal(filename('@foo/bar__baz'), '@foo__bar%5F%5Fbaz.json');
+  assert.notEqual(filename('@foo__bar/baz'), filename('@foo/bar__baz'));
+});
 test('deny missing versions, oversized package, integrity mismatch, high advisory and unavailable advisory', async () => {
   const { data, bytes } = await fixture('liustack-modsearch'),
     name = data.packument.name,

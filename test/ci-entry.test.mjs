@@ -94,6 +94,13 @@ test('only one added or modified plugin JSON is eligible', async () => {
     assert.deepEqual(f.calls.map((call) => call.name), ['compare']);
   }
 });
+test('escaped scoped filenames are accepted without ambiguity', async () => {
+  const f = fixture();
+  const escaped = 'plugins/@foo%5F%5Fbar__baz.json';
+  f.data.comparison.files[0].filename = escaped;
+  f.data.directory.tree[0].path = '@foo%5F%5Fbar__baz.json';
+  assert.equal((await submission(f.github, input)).path, escaped);
+});
 
 test('non-regular tree entries are refused even when their blob contains valid JSON', async () => {
   for (const [type, mode] of [['blob', '120000'], ['commit', '160000'], ['tree', '040000']]) {
